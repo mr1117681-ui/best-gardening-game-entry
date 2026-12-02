@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Moonpetal Garden — a cozy gardening game</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1d3a24; font-family: "Trebuchet MS", Verdana, sans-serif; }
+  #app { display: flex; flex-direction: column; height: 100vh; color: #f3ead2; }
+  header { background: #2c5a34; padding: 6px 10px; display: flex; align-items: center; gap: 10px; border-bottom: 3px solid #1a3a20; flex-wrap: wrap; }
+  header h1 { font-size: 19px; margin: 0; color: #ffe9a8; letter-spacing: 1px; white-space: nowrap; }
+  header h1 small { font-size: 11px; color: #cfe8b8; letter-spacing: 0; }
+  #calendar { display: flex; gap: 2px; align-items: center; }
+  #calendar .cal-label { font-size: 11px; color: #cfe8b8; margin-right: 2px; }
+  .cal-day { width: 18px; height: 18px; border-radius: 3px; background: #3f7a48; color: #eaf5d8; font-size: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid #2c5a34; }
+  .cal-day.today { background: #ffd94d; color: #4a3200; font-weight: bold; border-color: #fff2b0; }
+  .cal-day.past { background: #274d2e; color: #8fae86; }
+  #season-badge { font-size: 13px; font-weight: bold; background: #ffd94d; color: #4a3200; padding: 3px 10px; border-radius: 12px; white-space: nowrap; }
+  #coins { font-size: 16px; font-weight: bold; color: #ffe9a8; white-space: nowrap; }
+  #goal { font-size: 12px; color: #cfe8b8; white-space: nowrap; }
+  #main { flex: 1; display: flex; min-height: 0; }
+  #side { width: 218px; background: #2c4a2f; padding: 10px; display: flex; flex-direction: column; gap: 10px; border-right: 3px solid #1a3a20; overflow-y: auto; }
+  #side h2 { font-size: 14px; margin: 0; color: #ffe9a8; border-bottom: 1px solid #4a7a52; padding-bottom: 4px; }
+  .inv-row { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 2px; border-bottom: 1px dashed #4a7a52; }
+  .inv-row b { color: #fff; }
+  #tools { display: flex; flex-direction: column; gap: 6px; }
+  .tool { display: flex; align-items: center; gap: 8px; background: #3f7a48; border: 2px solid #2c5a34; color: #f3ead2; border-radius: 8px; padding: 7px 9px; font-size: 13px; cursor: pointer; text-align: left; }
+  .tool:hover { background: #4c8f57; }
+  .tool.selected { background: #ffd94d; color: #4a3200; border-color: #fff2b0; font-weight: bold; }
+  .tool .key { margin-left: auto; background: rgba(0,0,0,0.25); border-radius: 4px; padding: 1px 6px; font-size: 11px; }
+  .tool.selected .key { background: rgba(0,0,0,0.15); }
+  #hint { font-size: 12px; color: #cfe8b8; line-height: 1.5; }
+  #garden-wrap { flex: 1; position: relative; background: #79a85b; }
+  #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+  #toast { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: rgba(20,40,20,0.9); color: #ffe9a8; padding: 6px 16px; border-radius: 16px; font-size: 14px; pointer-events: none; opacity: 0; transition: opacity 0.3s; white-space: nowrap; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  footer { background: #2c5a34; padding: 4px 14px; font-size: 12px; color: #cfe8b8; display: flex; gap: 20px; border-top: 3px solid #1a3a20; }
+  footer b { color: #fff; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>🌻 Moonpetal Garden <small>grow · water · harvest</small></h1>
+    <div id="calendar" aria-label="Season calendar"><span class="cal-label">Season calendar:</span></div>
+    <span id="season-badge">Spring · Day 1</span>
+    <span id="coins">🪙 40 coins</span>
+    <span id="goal">Goal: earn 150 coins by Day 30</span>
+  </header>
+  <div id="main">
+    <aside id="side">
+      <h2>🧺 Seed Inventory</h2>
+      <div id="seeds"></div>
+      <h2>🌾 Harvest Basket</h2>
+      <div id="harvest"></div>
+      <h2>🧰 Tools — click or press 1–6</h2>
+      <div id="tools"></div>
+      <p id="hint">Click a plot to use the selected tool. Water thirsty crops, shoo aphids, and sell your harvest. Moonpetals only bloom at night — fireflies pollinate them for bonus coins!</p>
+    </aside>
+    <div id="garden-wrap">
+      <canvas id="game" aria-label="Moonpetal Garden: a 6 by 4 garden of planting beds"></canvas>
+      <div id="toast"></div>
+    </div>
+  </div>
+  <footer>
+    <span>Weather: <b id="weather">Sunny</b></span>
+    <span>Time: <b id="clock">Morning</b></span>
+    <span>Bees: <b id="bees">2 buzzing</b></span>
+    <span>Score: <b id="score">0</b></span>
+    <span id="message">Till a bed, plant a seed, water it daily!</span>
+  </footer>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
